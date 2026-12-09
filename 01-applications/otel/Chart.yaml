@@ -1,15 +1,14 @@
 apiVersion: v2
 name: otel
-description: >
-  Chart wrapper para instalar o OpenTelemetry Collector como DaemonSet,
-  configurado para coletar apenas logs dos pods (via filelog receiver).
+description: OpenTelemetry Collector como DaemonSet
 type: application
 version: 1.0.0
-appVersion: "0.172.0"
+appVersion: "1.0.0"
 
-# Dependência da chart oficial do OpenTelemetry Collector.
-# Repositório: https://github.com/open-telemetry/opentelemetry-helm-charts
 dependencies:
   - name: opentelemetry-collector
-    version: "0.172.0"
+    version: "0.184.3"
+    repository: "https://open-telemetry.github.io/opentelemetry-helm-charts"
+  - name: opentelemetry-target-allocator
+    version: "0.165.1"
     repository: "https://open-telemetry.github.io/opentelemetry-helm-charts"

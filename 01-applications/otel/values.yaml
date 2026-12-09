@@ -14,35 +14,50 @@ opentelemetry-collector:
       otlp: null
       jaeger: null
       zipkin: null
-      prometheus: null
+      prometheus:
+        config:
+          scrape_configs:
+            - job_name: otel-collector
+              scrape_interval: 30s
+              static_configs:
+                - targets: ["${env:MY_POD_IP}:8888"]
+            - job_name: kubelet-cadvisor
+              scrape_interval: 30s
+              scheme: https
+              metrics_path: /metrics/cadvisor
+              bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+              tls_config:
+                insecure_skip_verify: true
+              static_configs:
+                - targets: ["${env:OTEL_K8S_NODE_IP}:10250"]
+        target_allocator:
+          endpoint: http://otel-opentelemetry-target-allocator-ta.otel.svc.cluster.local
+          interval: 30s
+          collector_id: "${env:OTEL_K8S_POD_NAME}"
     exporters:
       debug: {}
       otlphttp:
-        endpoint: localhost
-      elasticsearch:
-        endpoints:
-          - "http://es-standalone-master.elasticsearch.svc.cluster.local:9200"
-        mapping:
-          allowed_modes:
-            - ecs
-    processors:
-      transform/elastic_mapping:
-        log_statements:
-          - context: scope
-            statements:
-              - 'set(attributes["elastic.mapping.mode"], "ecs")'
+        endpoint: http://gigapipe.gigapipe.svc.cluster.local:3100
+    processors: {}
     service:
       pipelines:
         traces: null
-        metrics: null
+        metrics:
+          receivers: [prometheus]
+          processors:
+            - memory_limiter
+            - batch
+          exporters:
+            - otlphttp
+            - debug
         logs:
           receivers: []
           processors:
             - memory_limiter
             - batch
           exporters:
-            - elasticsearch
-            - debug
+            - otlphttp
+            # - debug
   ports:
     otlp:
       enabled: false
@@ -63,3 +78,17 @@ opentelemetry-collector:
     requests:
       cpu: 100m
       memory: 128Mi
+
+opentelemetry-target-allocator:
+  mode: deployment
+
+  config:
+    collector_namespace: otel
+    collector_selector:
+      matchLabels:
+        app.kubernetes.io/name: opentelemetry-collector
+        component: agent-collector
+    prometheus_cr:
+      enabled: true
+      service_monitor_selector: {}
+      pod_monitor_selector: {}

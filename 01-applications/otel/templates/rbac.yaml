@@ -1,0 +1,45 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: target-allocator-secrets
+  namespace: otel
+rules:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: target-allocator-secrets
+  namespace: otel
+subjects:
+  - kind: ServiceAccount
+    name: otel-opentelemetry-target-allocator-ta
+    namespace: otel
+roleRef:
+  kind: Role
+  name: target-allocator-secrets
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: otel-collector-kubelet-metrics
+rules:
+  - apiGroups: [""]
+    resources: ["nodes/metrics"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: otel-collector-kubelet-metrics
+subjects:
+  - kind: ServiceAccount
+    name: otel-opentelemetry-collector
+    namespace: otel
+roleRef:
+  kind: ClusterRole
+  name: otel-collector-kubelet-metrics
+  apiGroup: rbac.authorization.k8s.io
