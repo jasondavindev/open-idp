@@ -1,0 +1,10 @@
+apiVersion: v2
+name: prometheus
+description: Prometheus Operator
+type: application
+version: 1.0.0
+appVersion: 1.0.0
+dependencies:
+  - name: kube-prometheus-stack
+    version: 94.6.0
+    repository: oci://ghcr.io/prometheus-community/charts
