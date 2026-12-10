@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1320" height="760" viewBox="0 0 1320 760" font-family="Inter, Helvetica Neue, Helvetica, Arial, DejaVu Sans, sans-serif" role="img" aria-label="Diagrama da arquitetura do cluster KinD open-idp">
-<title>Arquitetura open-idp — KinD, Argo CD, Traefik, OpenTelemetry, Elasticsearch e Grafana</title>
+<title>Fluxo de implantação open-idp — KinD, Argo CD, Traefik e aplicações</title>
 <defs>
 <marker id="mk-ab" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0.5,1 L9,5 L0.5,9 z" fill="#1F6FEB"/></marker>
 <marker id="mk-am" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0.5,1 L9,5 L0.5,9 z" fill="#B45309"/></marker>

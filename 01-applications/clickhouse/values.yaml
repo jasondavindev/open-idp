@@ -1,0 +1,10 @@
+clickhouse:
+  operator:
+    enabled: true
+
+  clickhouse:
+    defaultUser:
+      password: "password"
+      hostIP: 10.244.0.0/16
+    persistence:
+      size: 10Gi

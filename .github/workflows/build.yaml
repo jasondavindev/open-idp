@@ -23,7 +23,7 @@ jobs:
       CONTAINER_REGISTRY: ${{ secrets.CONTAINER_REGISTRY }}
     outputs:
       full_image_name: ${{ steps.prepare.outputs.full_image_name }}
-      image_tag: ${{ steps.prepare.outputs.image_tag }}  
+      image_tag: ${{ steps.prepare.outputs.image_tag }}
     steps:
       - name: prepare
         id: prepare
@@ -45,7 +45,6 @@ jobs:
             echo "full_image_name=${FULL_IMAGE_NAME}"
             echo "image_tag=${IMAGE_TAG}"
           } >>"${GITHUB_OUTPUT}"
-
 
       - uses: actions/checkout@v7
         with:

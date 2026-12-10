@@ -34,10 +34,12 @@ internal-tools:
   targetRevision: main
 
   applications:
-    traefik: {}
-    elasticsearch: {}
+    clickhouse: {}
+    gigapipe: {}
     grafana: {}
     otel: {}
+    prometheus: {}
+    traefik: {}
 
 developer-apps:
   repository: https://github.com/jasondavindev/open-idp-apps.git

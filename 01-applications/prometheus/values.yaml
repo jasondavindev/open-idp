@@ -1,0 +1,50 @@
+kube-prometheus-stack:
+  crds:
+    enabled: true
+
+  kubernetesServiceMonitors:
+    enabled: true
+
+  kubeStateMetrics:
+    enabled: true
+    serviceMonitor:
+      enabled: true
+
+  kubelet:
+    enabled: false
+
+  defaultRules:
+    create: false
+
+  alertmanager:
+    enabled: false
+
+  coreDns:
+    enabled: false
+
+  grafana:
+    enabled: false
+
+  kubeApiServer:
+    enabled: false
+
+  kubeControllerManager:
+    enabled: false
+
+  kubeEtcd:
+    enabled: false
+
+  kubeProxy:
+    enabled: false
+
+  kubeScheduler:
+    enabled: false
+
+  nodeExporter:
+    enabled: false
+
+  prometheus:
+    enabled: false
+
+  prometheusOperator:
+    enabled: false
