@@ -1,6 +1,6 @@
 # Open IdP
 
-Infrastructure for production workloads on Kubernetes, managed through a **GitOps flow** with Argo CD.
+Infrastructure for production-like workloads on Kubernetes, managed through a **GitOps flow** with Argo CD.
 
 Git is the single source of truth: everything that runs in the cluster is declared here as a Helm chart. Argo CD is the only component installed by hand — from there on, it reconciles the rest of the platform from this repository.
 
@@ -18,15 +18,16 @@ Git is the single source of truth: everything that runs in the cluster is declar
 | [`00-local/`](00-local/)               | Everything that lives outside the cluster: the [KinD cluster declaration](00-local/kind/cluster.yaml) and the host nginx reverse proxy. |
 | [`Makefile`](Makefile)                 | Wraps cluster creation, chart dependencies, the Argo CD install and the host proxy into `make bootstrap`.                               |
 
-Vendored chart dependencies (`**/charts/*.tgz`) and `Chart.lock` files are git-ignored, so `make deps` runs `helm dep update` before the bootstrap chart is installed.
-
 ## How the GitOps flow works
 
 1. `00-core/argo` is installed manually with Helm. It bundles the upstream `argo-cd` chart plus two instances of the local `argocd-app-of-apps` chart: `internal-tools` for platform components and `developer-apps` for developer applications.
 2. `internal-tools` renders, for each entry in its `applications` map, an `AppProject` and an `Application` pointing at `01-applications/<name>` in this repository — the platform components listed below.
 3. `developer-apps` does the same, but pointing at `apps/<name>` in the [`open-idp-apps`](https://github.com/jasondavindev/open-idp-apps) catalog repository — one entry per developer application registered through the [`deploy.yaml`](.github/workflows/deploy.yaml) reusable workflow (see [Reusable workflows](#reusable-workflows)).
 4. Argo CD syncs each application (auto-sync with prune and self-heal), creating its namespace on the fly.
-5. Adding a platform workload = a new folder in `01-applications/` plus one line in [`00-core/argo/values.yaml`](00-core/argo/values.yaml). Registering a developer application = wiring its CI to `deploy.yaml`, which commits it into `open-idp-apps` automatically. No `kubectl apply` either way.
+
+Adding a platform workload means add a new folder in `01-applications/` plus one line in [`00-core/argo/values.yaml`](00-core/argo/values.yaml).
+
+For developer application, adds it to `00-core/argo/values.yaml` in `.developer-apps.applications` and use the `deploy.yaml` reusable workflow, which commits it into `open-idp-apps` automatically. No `kubectl apply` either way.
 
 Application-specific parameters are documented in the [chart README](charts/argocd-app-of-apps/README.md).
 
@@ -43,14 +44,7 @@ they all follow is documented in [`charts/README.md`](charts/README.md).
 ### Publishing
 
 [`.github/workflows/charts.yaml`](.github/workflows/charts.yaml) runs on every push to `main`
-that touches `charts/**`. For each chart in its `matrix.chart` list (today: `web`) it runs
-`helm dep build`, `helm package` and `helm push` to `oci://registry-1.docker.io/<HELM_REGISTRY_USER>`
-(today [`jasoncarneiro`](https://hub.docker.com/u/jasoncarneiro)), authenticating with the
-`HELM_REGISTRY_USER` / `HELM_REGISTRY_PASSWORD` repository secrets.
-
-The version pushed is the `version` field of the chart's `Chart.yaml` — bump it in the same
-commit, otherwise the push overwrites the existing tag. Charts absent from the matrix
-(`argocd-app-of-apps`) are never packaged and stay path-only.
+that touches `charts/**`. For each chart in its `matrix.chart` list (today: `web`).
 
 ## Reusable workflows
 
@@ -58,13 +52,12 @@ Two `workflow_call` workflows in [`.github/workflows/`](.github/workflows/) are 
 application repositories to consume as CI/CD building blocks — they are never triggered directly
 in this repository.
 
-| Workflow                                       | Purpose                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | Inputs                 | Secrets                                                             | Outputs                        |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------- | ------------------------------------------------------------------- | ------------------------------ |
-| [`build.yaml`](.github/workflows/build.yaml)   | Builds the calling repo's `Dockerfile` with `docker buildx`, using a registry-backed cache (`<image>:cache`), and pushes the image tagged with the commit SHA.                                                                                                                                                                                                                                                                                                                             | —                      | `CONTAINER_REGISTRY`, `REGISTRY_USER`, `REGISTRY_PASSWORD`          | `full_image_name`, `image_tag` |
-| [`deploy.yaml`](.github/workflows/deploy.yaml) | Copies the calling repo's `.idp/` manifests into the [`open-idp-apps`](https://github.com/jasondavindev/open-idp-apps) catalog repository (`apps/<app_name>/`), sets `global.image.tag` to the given `image_tag` in its `values.yaml`, then commits (`[skip ci]`) and force-pushes to the catalog repo's `main`. This is what registers the app under `developer-apps` in Argo CD — see [How the GitOps flow works](#how-the-gitops-flow-works). No-ops if the file is already up to date. | `image_tag` (required) | `pat_write_token` — a PAT with `contents: write` on `open-idp-apps` | —                              |
+| Workflow                                       | Purpose                                                                                                                                                                                                                                                                                                                                                                                                                                    | Inputs                 | Secrets                                                             | Outputs                        |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------- | ------------------------------------------------------------------- | ------------------------------ |
+| [`build.yaml`](.github/workflows/build.yaml)   | Builds the calling repo's `Dockerfile` with `docker buildx`, and pushes the image tagged with the commit SHA.                                                                                                                                                                                                                                                                                                                              | —                      | `CONTAINER_REGISTRY`, `REGISTRY_USER`, `REGISTRY_PASSWORD`          | `full_image_name`, `image_tag` |
+| [`deploy.yaml`](.github/workflows/deploy.yaml) | Copies the calling repo's `.idp/` manifests into the [`open-idp-apps`](https://github.com/jasondavindev/open-idp-apps) catalog repository (`apps/<app_name>/`), sets `global.image.tag` to the given `image_tag` in its `values.yaml`, then commits (`[skip ci]`) and pushes to the catalog repo's `main`. This is what registers the app under `developer-apps` in Argo CD — see [How the GitOps flow works](#how-the-gitops-flow-works). | `image_tag` (required) | `pat_write_token` — a PAT with `contents: write` on `open-idp-apps` | —                              |
 
-`<app_name>` is derived from the calling repository's name (the part of `GITHUB_REPOSITORY` after
-the `/`), and `deploy.yaml` requires `.idp/values.yaml` to already exist in that repo, plus a
+`<app_name>` is derived from the calling repository's name, and `deploy.yaml` requires `.idp/values.yaml` to already exist in that repo, plus a
 matching `apps/<app_name>/` folder and `developer-apps.applications` entry already present in
 `open-idp-apps` / [`00-core/argo/values.yaml`](00-core/argo/values.yaml).
 
@@ -123,21 +116,6 @@ Gigapipe, which uses ClickHouse for storage.
 | make    | any          | Only used to sequence the commands below                             |
 | yq      | 4.x          | Reads the chart dependencies the bootstrap pass has to disable       |
 
-The host also needs a raised inotify budget — every KinD node runs its own
-systemd and kubelet, and the kernel defaults (128 instances) are not enough for
-a multi-node cluster. Without this, `kind create cluster` fails with
-`could not find a log line that matches "Reached target .*Multi-User System.*"`:
-
-```sh
-sudo tee /etc/sysctl.d/99-kind.conf >/dev/null <<'EOF'
-fs.inotify.max_user_instances = 512
-fs.inotify.max_user_watches = 524288
-EOF
-sudo sysctl --system
-```
-
-`make preflight` checks this for you and is run automatically by `make bootstrap`.
-
 ## Bootstrap
 
 ```sh
@@ -155,13 +133,6 @@ applications asynchronously:
 5. **`proxy`** — starts the host nginx container.
 
 Run `make wait-traefik` separately to wait for the Traefik CRDs and ingress path.
-
-Useful during and after: `make status` lists the Argo CD applications and their sync state, `make down` deletes the cluster and stops the proxy.
-
-> **Argo CD syncs from `origin/main`, not from your working tree.** Anything you
-> change under [`01-applications/`](01-applications/) has to be committed and
-> pushed before the cluster sees it. Only [`00-core/`](00-core/) is installed
-> from local files, by Helm.
 
 ## Local access
 
