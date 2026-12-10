@@ -44,3 +44,32 @@ traefik:
   ports:
     web:
       nodePort: 30080
+
+  env:
+    - name: NODE_IP
+      valueFrom:
+        fieldRef:
+          fieldPath: status.hostIP
+
+  tracing:
+    addInternals: true
+    sampleRate: 1
+
+    otlp:
+      enabled: true
+      grpc:
+        enabled: true
+        endpoint: "$(NODE_IP):4317"
+        insecure: true
+
+  metrics:
+    enabled: true
+    addRoutersLabels: true
+    explicitBoundaries: [.01, .025, .05, .1, .5, 1, 2.5]
+
+    otlp:
+      enabled: true
+      grpc:
+        enabled: true
+        endpoint: "$(NODE_IP):4317"
+        insecure: true
