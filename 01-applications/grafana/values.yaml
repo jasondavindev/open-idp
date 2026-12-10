@@ -6,3 +6,4 @@ grafana:
 
   persistence:
     enabled: true
+    type: pvc
