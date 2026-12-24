@@ -45,7 +45,7 @@ spec:
     {{- end }}
     syncOptions:
       - CreateNamespace=true
-      - ApplyOutOfSyncOnly=true
+      - ServerSideApply=true
     retry:
       limit: 3
       backoff:
