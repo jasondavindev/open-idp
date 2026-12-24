@@ -92,13 +92,14 @@ opentelemetry-collector:
 opentelemetry-target-allocator:
   mode: deployment
 
-  config:
-    collector_namespace: otel
-    collector_selector:
-      matchLabels:
-        app.kubernetes.io/name: opentelemetry-collector
-        component: agent-collector
-    prometheus_cr:
-      enabled: true
-      service_monitor_selector: {}
-      pod_monitor_selector: {}
+  targetAllocator:
+    config:
+      collector_namespace: otel
+      collector_selector:
+        matchLabels:
+          app.kubernetes.io/name: opentelemetry-collector
+          component: agent-collector
+      prometheus_cr:
+        enabled: true
+        service_monitor_selector: {}
+        pod_monitor_selector: {}
