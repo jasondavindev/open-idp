@@ -11,7 +11,10 @@ retina:
     tag: v1.3.6
     installCRDs: true
 
-  enabledPlugin_linux: '["dropreason","packetforward","linuxutil","dns"]'
+  enabledPlugin_linux: '["dropreason","packetforward","linuxutil","dns","packetparser"]'
+  enablePodLevel: true
+  remoteContext: true
+  logLevel: info
 
   metrics:
     serviceMonitor:

@@ -1,0 +1,22 @@
+apiVersion: retina.sh/v1alpha1
+kind: MetricsConfiguration
+metadata:
+  name: retina-pod-traffic
+spec:
+  contextOptions:
+    - metricName: forward_count
+      sourceLabels: [ip, podname]
+      destinationLabels: [ip, podname]
+      additionalLabels: [direction]
+      ttl: 1h
+    - metricName: drop_count
+      sourceLabels: [ip, podname]
+      destinationLabels: [ip, podname]
+      additionalLabels: [direction]
+      ttl: 1h
+  namespaces:
+    exclude:
+      - kube-system
+      - kube-node-lease
+      - kube-public
+      - local-path-storage
