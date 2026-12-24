@@ -1,0 +1,10 @@
+apiVersion: v2
+name: retina
+description: Network Observability component
+type: application
+version: 1.0.0
+appVersion: 1.0.0
+dependencies:
+  - name: retina
+    version: v1.3.6
+    repository: oci://ghcr.io/microsoft/retina/charts

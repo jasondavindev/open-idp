@@ -1,0 +1,18 @@
+retina:
+  os:
+    linux: true
+    windows: false
+
+  image:
+    tag: v1.3.6
+
+  operator:
+    enabled: true
+    tag: v1.3.6
+    installCRDs: true
+
+  enabledPlugin_linux: '["dropreason","packetforward","linuxutil","dns"]'
+
+  metrics:
+    serviceMonitor:
+      enabled: true
