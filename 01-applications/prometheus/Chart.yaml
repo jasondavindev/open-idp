@@ -8,3 +8,6 @@ dependencies:
   - name: kube-prometheus-stack
     version: 94.6.0
     repository: oci://ghcr.io/prometheus-community/charts
+  - name: metrics-server
+    repository: https://kubernetes-sigs.github.io/metrics-server/
+    version: 3.14.0
