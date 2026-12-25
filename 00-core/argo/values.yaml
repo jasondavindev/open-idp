@@ -38,6 +38,7 @@ internal-tools:
     gigapipe: {}
     grafana: {}
     otel: {}
+    sealed-secrets: {}
     prometheus:
       extraNamespaces: [kube-system]
     traefik:

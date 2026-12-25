@@ -1,0 +1,10 @@
+apiVersion: v2
+name: sealed-secrets
+description: Controller to seal secrets
+type: application
+version: 1.0.0
+appVersion: 1.0.0
+dependencies:
+  - name: sealed-secrets
+    version: 2.22.0
+    repository: https://bitnami.github.io/sealed-secrets

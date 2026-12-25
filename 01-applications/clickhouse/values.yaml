@@ -4,7 +4,7 @@ clickhouse:
 
   clickhouse:
     defaultUser:
-      password: "password"
+      password_secret_name: clickhouse-default-credentials
       hostIP: 10.244.0.0/16
     persistence:
       size: 10Gi

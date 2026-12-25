@@ -3,6 +3,8 @@ gigapipe:
     CLICKHOUSE_SERVER: chi-clickhouse-clickhouse-0-0.clickhouse.svc.cluster.local
     CLICKHOUSE_PORT: "9000"
     CLICKHOUSE_DB: gigapipe
-    CLICKHOUSE_AUTH: "default:password"
+  auth:
+    clickhouse:
+      existingSecret: clickhouse-credentials
   image:
     tag: v5.6.4

@@ -1,0 +1,9 @@
+sealed-secrets:
+  secretName: "sealed-secrets-key"
+
+  metrics:
+    serviceMonitor:
+      enabled: true
+
+    dashboards:
+      create: true
