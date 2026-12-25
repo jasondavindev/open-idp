@@ -26,4 +26,5 @@
 #     otel:
 #       kind: kustomize            # source renderer: "helm" (default) or "kustomize"
 #       disableAutoSync: true      # true = sync only on demand (no automated policy)
+#       extraNamespaces: []        # extra namespaces where resources will placed
 applications: {}

@@ -38,9 +38,12 @@ internal-tools:
     gigapipe: {}
     grafana: {}
     otel: {}
-    prometheus: {}
-    traefik: {}
-    retina: {}
+    prometheus:
+      extraNamespaces: [kube-system]
+    traefik:
+      extraNamespaces: [argo]
+    retina:
+      extraNamespaces: [kube-system]
 
 developer-apps:
   repository: https://github.com/jasondavindev/open-idp-apps.git

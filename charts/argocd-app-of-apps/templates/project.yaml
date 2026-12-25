@@ -1,3 +1,4 @@
+{{- $repoSource := .Values.repository }}
 {{- range $name, $app := .Values.applications }}
 kind: AppProject
 apiVersion: argoproj.io/v1alpha1
@@ -8,14 +9,18 @@ metadata:
     - resources-finalizer.argocd.argoproj.io
 spec:
   destinations:
-    - namespace: "*"
+    - namespace: "{{ $name }}"
       server: "*"
+    {{- range $extraNamespace := .extraNamespaces  }}
+    - namespace: "{{ $extraNamespace }}"
+      server: "*"
+    {{- end }}
   sourceRepos:
-    - "*"
+    - "{{ $repoSource }}"
   clusterResourceWhitelist:
     - group: "*"
       kind: "*"
   orphanedResources:
-    warn: false
+    warn: true
 ---
 {{- end }}

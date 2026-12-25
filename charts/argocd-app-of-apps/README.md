@@ -2,7 +2,7 @@
 
 Helm chart that bootstraps an Argo CD **App of Apps**. For every entry in `applications`, the chart renders:
 
-- an `Application` (`argoproj.io/v1alpha1`) pointing at `<repository>/<pathPrefix>/<name>`, and
+- an ArgoCD `Application` pointing at `<repository>/<pathPrefix>/<name>`.
 - a dedicated `AppProject` named after the application.
 
 Everything else is derived by convention, so declaring a new application is a single line in `values.yaml`.
@@ -15,8 +15,7 @@ Everything else is derived by convention, so declaring a new application is a si
 | Project | One `AppProject` per application, named after it |
 | Destination namespace | Same as the application name (created via `CreateNamespace=true`) |
 | Sync policy | Automated with `prune`, `selfHeal`, `allowEmpty: false`; retry 3x (5s backoff, factor 2, max 1m) |
-| Sync options | `CreateNamespace=true`, `ApplyOutOfSyncOnly=true` |
-| Project permissions | Permissive: any destination, any source repo, any cluster resource |
+| Sync options | `CreateNamespace=true`, `ServerSideApply=true` |
 
 ## Global parameters
 
@@ -30,8 +29,6 @@ Everything else is derived by convention, so declaring a new application is a si
 | `namespace` | string | `argo` | Namespace where the `AppProject` objects are created. |
 | `applications` | map | `{}` | Applications to generate, keyed by name. See below. |
 
-> `argoNamespace` and `namespace` are separate keys but must normally hold the same value — set both when Argo CD does not run in `argo`.
-
 ## Per-application parameters
 
 Each key under `applications` is the application name; the value is an object with the fields below (`{}` accepts all defaults).
@@ -40,6 +37,7 @@ Each key under `applications` is the application name; the value is an object wi
 | --- | --- | --- | --- |
 | `kind` | string | `helm` | Rendering engine for the source folder. `helm` or `kustomize` (case-insensitive). |
 | `disableAutoSync` | bool | `false` | When `true`, renders an empty `automated` block, so the application only syncs on demand. |
+ `extraNamespaces` | list[string] | `[]` | Extra namespaces to deploy application's resources, such Traefik that creates IngressRoute in argo namespace |
 
 ### Behaviour per `kind`
 
@@ -48,7 +46,7 @@ Each key under `applications` is the application name; the value is an object wi
 | `helm` | `helm.valueFiles: [values.yaml]` and the parameter `global.name=<application name>` | `Chart.yaml` + `values.yaml` |
 | `kustomize` | `kustomize.commonAnnotations: {kustomize/app: <application name>}` | `kustomization.yaml` |
 
-**Kustomize requires `--enable-helm` on the Argo CD side.** Without it, a `kustomization.yaml` that inflates charts through `helmCharts:` fails to build. Enable it once in `argocd-cm` — this repository does it in [`00-core/argo/values.yaml`](../../00-core/argo/values.yaml):
+**Kustomize requires `--enable-helm` on the Argo CD side.** Without it, a `kustomization.yaml` that inflates charts through `helmCharts:` fails to build.
 
 ```yaml
 argo:
@@ -74,11 +72,12 @@ dependencies:
 # 00-core/argo/values.yaml
 app-of-apps:
   repository: https://github.com/jasondavindev/open-idp.git
-  pathPrefix: 01-applications
+  pathPrefix: "01-applications"
   targetRevision: main
 
   applications:
-    traefik: {}
+    traefik:
+      extraNamespaces: [argo]
     elasticsearch: {}
     grafana: {}
     otel:
