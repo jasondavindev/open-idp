@@ -1,0 +1,27 @@
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: hubble-trailing-slash
+  namespace: cilium
+spec:
+  redirectRegex:
+    regex: ^(https?://[^/]+)/hubble$
+    replacement: ${1}/hubble/
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: hubble-ui
+  namespace: cilium
+spec:
+  entryPoints:
+    - web
+  routes:
+    - kind: Rule
+      match: Host(`k8s.com`) && PathPrefix(`/hubble`)
+      middlewares:
+        - name: hubble-trailing-slash
+      services:
+        - kind: Service
+          name: hubble-ui
+          port: 80

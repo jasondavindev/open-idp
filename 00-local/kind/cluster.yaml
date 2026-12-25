@@ -7,6 +7,8 @@ name: open-idp
 nodes:
   - role: control-plane
     image: kindest/node:v1.37.0
+    # Traefik `web` entrypoint, Used by nginx config
+    # to proxy requests from k8s.com to the cluster
     extraPortMappings:
       - containerPort: 30080
         hostPort: 8082
@@ -14,8 +16,6 @@ nodes:
         protocol: TCP
   - role: worker
     image: kindest/node:v1.37.0
-    # Traefik `web` entrypoint, Used by nginx config
-    # to proxy requests from k8s.com to the cluster
     extraPortMappings:
       - containerPort: 30080
         hostPort: 8081
@@ -25,8 +25,6 @@ nodes:
       purpose: ingress
   - role: worker
     image: kindest/node:v1.37.0
-    # Traefik `web` entrypoint, Used by nginx config
-    # to proxy requests from k8s.com to the cluster
     extraPortMappings:
       - containerPort: 30080
         hostPort: 8083
@@ -34,3 +32,5 @@ nodes:
         protocol: TCP
     labels:
       purpose: general
+networking:
+  disableDefaultCNI: true

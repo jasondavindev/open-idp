@@ -27,3 +27,7 @@ grafana:
           url: http://gigapipe.gigapipe.svc.cluster.local:3100
           access: proxy
           isDefault: false
+
+  sidecar:
+    dashboards:
+      enabled: true

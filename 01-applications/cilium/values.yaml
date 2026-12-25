@@ -1,0 +1,51 @@
+# Cilium 1.20.6 overrides; other values use the chart defaults.
+cilium:
+  hubble:
+    metrics:
+      enabled:
+      - dns:query;sourceContext=workload-name;destinationContext=workload-name;labelsContext=source_namespace,destination_namespace
+      - drop:sourceContext=workload-name;destinationContext=workload-name;labelsContext=source_namespace,destination_namespace
+      - tcp:sourceContext=workload-name;destinationContext=workload-name;labelsContext=source_namespace,destination_namespace
+      - flow:sourceContext=workload-name;destinationContext=workload-name;labelsContext=source_namespace,destination_namespace
+      - port-distribution:sourceContext=workload-name;destinationContext=workload-name;labelsContext=source_namespace,destination_namespace
+      - icmp:sourceContext=workload-name;destinationContext=workload-name;labelsContext=source_namespace,destination_namespace
+      - httpV2:sourceContext=workload-name;destinationContext=workload-name;labelsContext=source_namespace,source_workload,destination_namespace,destination_workload
+      serviceMonitor:
+        enabled: true
+        metricRelabelings:
+        - targetLabel: cluster
+          replacement: default
+      dashboards:
+        enabled: true
+        namespace: grafana
+    relay:
+      enabled: true
+      prometheus:
+        enabled: true
+        serviceMonitor:
+          enabled: true
+    ui:
+      enabled: true
+      baseUrl: /hubble/
+      rollOutPods: true
+  prometheus:
+    metricsService: true
+    enabled: true
+    serviceMonitor:
+      enabled: true
+      metricRelabelings:
+      - targetLabel: cluster
+        replacement: default
+      trustCRDsExist: true
+  dashboards:
+    enabled: true
+    namespace: grafana
+  envoy:
+    prometheus:
+      serviceMonitor:
+        enabled: true
+  operator:
+    prometheus:
+      enabled: false
+    dashboards:
+      enabled: true

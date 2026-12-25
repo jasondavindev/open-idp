@@ -45,6 +45,8 @@ internal-tools:
       extraNamespaces: [argo]
     retina:
       extraNamespaces: [kube-system]
+    cilium:
+      extraNamespaces: [grafana, cilium-secrets]
 
 developer-apps:
   repository: https://github.com/jasondavindev/open-idp-apps.git
