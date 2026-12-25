@@ -20,16 +20,18 @@ More documentation: [GitOps flow](docs/gitops.md), [Charts](docs/charts.md), and
 
 ## Platform components
 
-| Component               | Chart                                    | Managed by              | Purpose                                                                                                              |
-| ----------------------- | ---------------------------------------- | ----------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| Cluster                 | — (`00-local/kind`)                      | `make cluster`          | KinD v1.37.0, one control-plane + one worker                                                                         |
-| Argo CD                 | `argo-cd` 10.7.1                         | Manual (`00-core/argo`) | GitOps controller and UI                                                                                             |
-| Traefik                 | `traefik` 41.4.0                         | Argo CD                 | Ingress controller (CRD + Gateway API providers)                                                                     |
-| ClickHouse              | `clickhouse` 0.3.13                      | Argo CD                 | Storage for Gigapipe                                                                                                 |
-| Gigapipe                | `gigapipe` 0.3.0 (image v5.6.4)          | Argo CD                 | Stack for logs, metrics and traces                                                    |
-| OpenTelemetry | `opentelemetry-collector` 0.184.3        | Argo CD                 | Observability framework for generating, collecting, and exporting telemetry data                                                          |
-| Prometheus CRs          | `kube-prometheus-stack` 94.6.0           | Argo CD                 | Provides monitoring CRDs |
-| Grafana                 | `grafana` 13.0.1                         | Argo CD                 | Dashboard UI                                                                                                         |
+| Component      | Chart                             | Managed by              | Purpose                                                                          |
+| -------------- | --------------------------------- | ----------------------- | -------------------------------------------------------------------------------- |
+| Cluster        | — (`00-local/kind`)               | `make cluster`          | KinD v1.37.0, one control-plane + one worker                                     |
+| Argo CD        | `argo-cd` 10.7.1                  | Manual (`00-core/argo`) | GitOps controller and UI                                                         |
+| Traefik        | `traefik` 41.4.0                  | Argo CD                 | Ingress controller (CRD + Gateway API providers)                                 |
+| ClickHouse     | `clickhouse` 0.3.13               | Argo CD                 | Storage for Gigapipe                                                             |
+| Gigapipe       | `gigapipe` 0.3.0 (image v5.6.4)   | Argo CD                 | Stack for logs, metrics and traces                                               |
+| OpenTelemetry  | `opentelemetry-collector` 0.184.3 | Argo CD                 | Observability framework for generating, collecting, and exporting telemetry data |
+| Prometheus CRs | `kube-prometheus-stack` 94.6.0    | Argo CD                 | Provides monitoring CRDs                                                         |
+| Grafana        | `grafana` 13.0.1                  | Argo CD                 | Dashboard UI                                                                     |
+| Retina         | `retina` v1.3.6                   | Argo CD                 | Network Observability                                                            |
+| Sealed-secrets | `sealed-secrets` 2.22.0           | Argo CD                 | Manager for sealed secrets                                                       |
 
 ## Bootstrap
 

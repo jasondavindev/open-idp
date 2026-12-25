@@ -8,11 +8,29 @@ nodes:
   - role: control-plane
     image: kindest/node:v1.37.0
     extraPortMappings:
-      # Traefik `web` entrypoint, Used by nginx config
-      # to proxy requests from k8s.com to the cluster
+      - containerPort: 30080
+        hostPort: 8082
+        listenAddress: "127.0.0.1"
+        protocol: TCP
+  - role: worker
+    image: kindest/node:v1.37.0
+    # Traefik `web` entrypoint, Used by nginx config
+    # to proxy requests from k8s.com to the cluster
+    extraPortMappings:
       - containerPort: 30080
         hostPort: 8081
         listenAddress: "127.0.0.1"
         protocol: TCP
-  # - role: worker
-  #   image: kindest/node:v1.37.0
+    labels:
+      purpose: ingress
+  - role: worker
+    image: kindest/node:v1.37.0
+    # Traefik `web` entrypoint, Used by nginx config
+    # to proxy requests from k8s.com to the cluster
+    extraPortMappings:
+      - containerPort: 30080
+        hostPort: 8083
+        listenAddress: "127.0.0.1"
+        protocol: TCP
+    labels:
+      purpose: general

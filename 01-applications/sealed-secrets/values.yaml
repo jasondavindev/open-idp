@@ -1,5 +1,5 @@
 sealed-secrets:
-  secretName: "sealed-secrets-key"
+  secretName: "sealed-secrets-setup"
 
   metrics:
     serviceMonitor:

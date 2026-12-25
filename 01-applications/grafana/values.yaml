@@ -7,3 +7,9 @@ grafana:
   persistence:
     enabled: true
     type: pvc
+
+  admin:
+    ## Name of the secret. Can be templated.
+    existingSecret: "grafana-admin"
+    userKey: username
+    passwordKey: password

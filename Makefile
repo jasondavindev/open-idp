@@ -21,14 +21,15 @@ KUBECTL = kubectl --context $(KUBE_CONTEXT)
 HELM_ARGO = helm upgrade --install argo $(ARGO_CHART) \
 	--kube-context $(KUBE_CONTEXT) \
 	--namespace $(ARGO_NAMESPACE) --create-namespace \
-	--reset-values --wait --timeout 10m
+	--reset-values --wait --timeout 10m \
+	--server-side=true
 
 APP_OF_APPS_DEP = argocd-app-of-apps
 DISABLE_APP_OF_APPS = yq '.dependencies[] | select(.name == "$(APP_OF_APPS_DEP)") \
 	| "--set " + (.alias // .name) + ".applications=null"' $(ARGO_CHART)/Chart.yaml
 
 .DEFAULT_GOAL := help
-.PHONY: help bootstrap preflight cluster deps argo-init argo wait-traefik proxy status down clean argo-credentials grafana-credentials
+.PHONY: help bootstrap preflight cluster deps argo-init argo wait-traefik proxy status down clean argo-credentials grafana-credentials prettier
 
 help: ## List available targets
 	@grep -hE '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) \
@@ -118,3 +119,6 @@ clean: down ## Alias for `down`, plus the vendored chart dependencies
 
 grafana-credentials: ## Get Grafana admin credentials
 	$(KUBECTL) get secret -n grafana grafana -oyaml | yq '.data["admin-password"] | @base64d'
+
+prettier: ## Run npx prettier --write for markdown files
+	docker run --rm -v $$PWD:/app -w /app node:26-slim npx -y prettier --write '**/*.md'
