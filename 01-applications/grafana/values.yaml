@@ -9,7 +9,21 @@ grafana:
     type: pvc
 
   admin:
-    ## Name of the secret. Can be templated.
     existingSecret: "grafana-admin"
     userKey: username
     passwordKey: password
+
+  datasources:
+    datasources.yaml:
+      apiVersion: 1
+      datasources:
+        - name: Prometheus
+          type: prometheus
+          url: http://gigapipe.gigapipe.svc.cluster.local:3100
+          access: proxy
+          isDefault: true
+        - name: Loki
+          type: loki
+          url: http://gigapipe.gigapipe.svc.cluster.local:3100
+          access: proxy
+          isDefault: false
