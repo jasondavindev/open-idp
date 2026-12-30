@@ -34,18 +34,12 @@ More documentation: [GitOps flow](docs/gitops.md), [Charts](docs/charts.md), and
 | Retina         | `retina` v1.3.6                   | Argo CD                 | Network Observability                                                            |
 | Sealed-secrets | `sealed-secrets` 2.22.0           | Argo CD                 | Manager for sealed secrets                                                       |
 
-The Grafana umbrella chart installs Grafana and the Grafana Operator in the same namespace. The Operator connects to the Helm-managed Grafana instance using the existing `grafana-admin` Secret. Grafana provisions `Prometheus` and `Loki` with fixed UIDs (`prometheus` and `loki`). The example `GrafanaAlertRuleGroup` uses `prometheus` to evaluate the Retina packet drop rate every minute and alerts if it stays above 10 packets per second for five minutes. File-provisioned data sources are pruned when removed from `values.yaml`. Plugin auto-updates are disabled because the bundled plugin directory is read-only. Notification contact points are not configured by this example.
-
 ## Bootstrap
 
 ### Requirements
 
 - Docker 20.10+
 - kind 0.33+
-- kubectl 1.30+
-- helm 4.x
-- make any
-- yq 4.x
 
 ### Run
 
