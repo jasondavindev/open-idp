@@ -24,28 +24,6 @@ kube-prometheus-stack:
   defaultRules:
     create: false
 
-  alertmanager:
-    enabled: true
-    alertmanagerSpec:
-      routePrefix: /alertmanager
-    config:
-      global:
-        resolve_timeout: 5m
-      inhibit_rules: []
-      route:
-        receiver: alerts-panel
-        group_by: [alertname, namespace]
-        group_wait: 30s
-        group_interval: 5m
-        repeat_interval: 12h
-        routes: []
-      receivers:
-        - name: alerts-panel
-          webhook_configs:
-            - url: http://alerts-panel-web.alerts-panel.svc.cluster.local/alerts/grafana/webhook
-              send_resolved: true
-      templates: []
-
   coreDns:
     enabled: false
 
@@ -79,6 +57,8 @@ kube-prometheus-stack:
   thanosRuler:
     enabled: true
     thanosRulerSpec:
+      routePrefix: /thanos
+      externalPrefix: /thanos
       evaluationInterval: 1m
       ruleSelectorNilUsesHelmValues: false
       ruleSelector: {}
@@ -98,3 +78,25 @@ kube-prometheus-stack:
               static_configs:
                 - prometheus-kube-prometheus-alertmanager.prometheus.svc.cluster.local:9093
               scheme: http
+
+  alertmanager:
+    enabled: true
+    alertmanagerSpec:
+      routePrefix: /alertmanager
+    config:
+      global:
+        resolve_timeout: 5m
+      inhibit_rules: []
+      route:
+        receiver: alerts-panel
+        group_by: [alertname, namespace]
+        group_wait: 30s
+        group_interval: 5m
+        repeat_interval: 12h
+        routes: []
+      receivers:
+        - name: alerts-panel
+          webhook_configs:
+            - url: http://grafana-alerts-ui-web.grafana-alerts-ui.svc.cluster.local/alerts/grafana/webhook
+              send_resolved: true
+      templates: []

@@ -29,8 +29,9 @@ More documentation: [GitOps flow](docs/gitops.md), [Charts](docs/charts.md), and
 | Gigapipe       | `gigapipe` 0.3.0 (image v5.6.4)   | Argo CD                 | Stack for logs, metrics and traces                                               |
 | OpenTelemetry  | `opentelemetry-collector` 0.184.3 | Argo CD                 | Observability framework for generating, collecting, and exporting telemetry data |
 | Prometheus CRs | `kube-prometheus-stack` 94.6.0    | Argo CD                 | Provides monitoring CRDs                                                         |
+| Thanos Ruler   | `kube-prometheus-stack` 94.6.0    | Argo CD                 | Evaluates `PrometheusRule` alerts against metrics in Gigapipe and sends firing alerts to Alertmanager |
+| Alertmanager   | `kube-prometheus-stack` 94.6.0    | Argo CD                 | Groups, deduplicates, and routes alert notifications to the `grafana-alerts-ui` webhook |
 | Grafana        | `grafana` 13.0.1                  | Argo CD                 | Dashboards and alert rule evaluation                                             |
-| Grafana Operator | `grafana-operator` 5.26.0      | Argo CD                 | Syncs Grafana custom resources to the Grafana API                                |
 | Retina         | `retina` v1.3.6                   | Argo CD                 | Network Observability                                                            |
 | Sealed-secrets | `sealed-secrets` 2.22.0           | Argo CD                 | Manager for sealed secrets                                                       |
 

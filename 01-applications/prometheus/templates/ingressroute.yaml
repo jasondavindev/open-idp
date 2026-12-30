@@ -13,3 +13,19 @@ spec:
         - kind: Service
           name: {{ .Release.Name }}-kube-prometheus-alertmanager
           port: 9093
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: thanos
+  namespace: prometheus
+spec:
+  entryPoints:
+    - web
+  routes:
+    - kind: Rule
+      match: Host(`k8s.com`) && PathPrefix(`/thanos`)
+      services:
+        - kind: Service
+          name: kube-prometheus-stack-thanos-ruler
+          port: 10902

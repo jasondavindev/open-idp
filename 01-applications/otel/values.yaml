@@ -70,7 +70,7 @@ opentelemetry-collector:
   ports:
     otlp:
       enabled: true
-      hostPort: 4317
+      hostPort: 0
     otlp-http:
       enabled: false
     jaeger-compact:
@@ -81,6 +81,9 @@ opentelemetry-collector:
       enabled: false
     zipkin:
       enabled: false
+  service:
+    enabled: true
+    internalTrafficPolicy: Local
   resources:
     limits:
       cpu: 200m
