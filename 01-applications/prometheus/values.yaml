@@ -25,7 +25,26 @@ kube-prometheus-stack:
     create: false
 
   alertmanager:
-    enabled: false
+    enabled: true
+    alertmanagerSpec:
+      routePrefix: /alertmanager
+    config:
+      global:
+        resolve_timeout: 5m
+      inhibit_rules: []
+      route:
+        receiver: alerts-panel
+        group_by: [alertname, namespace]
+        group_wait: 30s
+        group_interval: 5m
+        repeat_interval: 12h
+        routes: []
+      receivers:
+        - name: alerts-panel
+          webhook_configs:
+            - url: http://alerts-panel-web.alerts-panel.svc.cluster.local/alerts/grafana/webhook
+              send_resolved: true
+      templates: []
 
   coreDns:
     enabled: false
@@ -55,4 +74,27 @@ kube-prometheus-stack:
     enabled: false
 
   prometheusOperator:
-    enabled: false
+    enabled: true
+
+  thanosRuler:
+    enabled: true
+    thanosRulerSpec:
+      evaluationInterval: 1m
+      ruleSelectorNilUsesHelmValues: false
+      ruleSelector: {}
+      ruleNamespaceSelector: {}
+      queryConfig:
+        secret:
+          - static_configs:
+              - gigapipe.gigapipe.svc.cluster.local:3100
+            scheme: http
+      remoteWrite:
+        - url: http://gigapipe.gigapipe.svc.cluster.local:3100/api/v1/prom/remote/write
+      alertmanagersConfig:
+        secret:
+          alertmanagers:
+            - api_version: v2
+              path_prefix: /alertmanager
+              static_configs:
+                - prometheus-kube-prometheus-alertmanager.prometheus.svc.cluster.local:9093
+              scheme: http
