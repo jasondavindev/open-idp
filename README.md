@@ -29,9 +29,12 @@ More documentation: [GitOps flow](docs/gitops.md), [Charts](docs/charts.md), and
 | Gigapipe       | `gigapipe` 0.3.0 (image v5.6.4)   | Argo CD                 | Stack for logs, metrics and traces                                               |
 | OpenTelemetry  | `opentelemetry-collector` 0.184.3 | Argo CD                 | Observability framework for generating, collecting, and exporting telemetry data |
 | Prometheus CRs | `kube-prometheus-stack` 94.6.0    | Argo CD                 | Provides monitoring CRDs                                                         |
-| Grafana        | `grafana` 13.0.1                  | Argo CD                 | Dashboard UI                                                                     |
+| Grafana        | `grafana` 13.0.1                  | Argo CD                 | Dashboards and alert rule evaluation                                             |
+| Grafana Operator | `grafana-operator` 5.26.0      | Argo CD                 | Syncs Grafana custom resources to the Grafana API                                |
 | Retina         | `retina` v1.3.6                   | Argo CD                 | Network Observability                                                            |
 | Sealed-secrets | `sealed-secrets` 2.22.0           | Argo CD                 | Manager for sealed secrets                                                       |
+
+The Grafana umbrella chart installs Grafana and the Grafana Operator in the same namespace. The Operator connects to the Helm-managed Grafana instance using the existing `grafana-admin` Secret. Grafana provisions `Prometheus` and `Loki` with fixed UIDs (`prometheus` and `loki`). The example `GrafanaAlertRuleGroup` uses `prometheus` to evaluate the Retina packet drop rate every minute and alerts if it stays above 10 packets per second for five minutes. File-provisioned data sources are pruned when removed from `values.yaml`. Plugin auto-updates are disabled because the bundled plugin directory is read-only. Notification contact points are not configured by this example.
 
 ## Bootstrap
 

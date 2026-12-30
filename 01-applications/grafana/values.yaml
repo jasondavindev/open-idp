@@ -3,6 +3,8 @@ grafana:
     server:
       root_url: "%(protocol)s://k8s.com/grafana/"
       serve_from_sub_path: true
+    plugins:
+      preinstall_auto_update: false
 
   persistence:
     enabled: true
@@ -16,13 +18,16 @@ grafana:
   datasources:
     datasources.yaml:
       apiVersion: 1
+      prune: true
       datasources:
         - name: Prometheus
+          uid: prometheus
           type: prometheus
           url: http://gigapipe.gigapipe.svc.cluster.local:3100
           access: proxy
           isDefault: true
         - name: Loki
+          uid: loki
           type: loki
           url: http://gigapipe.gigapipe.svc.cluster.local:3100
           access: proxy
@@ -31,3 +36,11 @@ grafana:
   sidecar:
     dashboards:
       enabled: true
+
+grafana-operator:
+  crds:
+    immutable: false
+  namespaceScope: true
+
+alertsPanel:
+  webhookUrl: http://alerts-panel-web.alerts-panel.svc.cluster.local/alerts/grafana/webhook

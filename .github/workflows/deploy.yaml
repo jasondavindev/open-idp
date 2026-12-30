@@ -21,11 +21,12 @@ jobs:
         with:
           fetch-depth: 0
           ref: ${{ github.ref_name }}
+          path: app
 
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-          path: open-idp-apps
+          path: idp-apps
           ref: main
           repository: jasondavindev/open-idp-apps
           token: ${{ secrets.pat_write_token }}
@@ -39,12 +40,13 @@ jobs:
           set -euo pipefail
 
           APP_NAME="$(echo "${GITHUB_REPOSITORY}" | cut -d / -f 2)"
-          OPEN_IDP_DIR="open-idp-apps/apps/${APP_NAME}"
+          APP_DIR="$PWD/app"
+          OPEN_IDP_DIR="$PWD/idp-apps"
 
-          cp -r .idp/* "${OPEN_IDP_DIR}/"
+          cp -r "${APP_DIR}/.idp/." "${OPEN_IDP_DIR}/apps/${APP_NAME}"
           cd $OPEN_IDP_DIR
 
-          VALUES_FILE="values.yaml"
+          VALUES_FILE="${OPEN_IDP_DIR}/apps/${APP_NAME}/values.yaml"
 
           if [[ ! -f "${VALUES_FILE}" ]]; then
               echo "values file not found: ${VALUES_FILE}"
@@ -60,7 +62,7 @@ jobs:
               '.global.image.tag = strenv(IMAGE_TAG)' \
               "${VALUES_FILE}"
 
-          if git diff --quiet -- "${VALUES_FILE}"; then
+          if git diff --quiet --no-index /dev/null $VALUES_FILE; then
               echo "values.yaml is up to date ${IMAGE_TAG}"
               exit 0
           fi
@@ -80,7 +82,7 @@ jobs:
 
       - name: deploy
         shell: bash
-        working-directory: open-idp-apps
+        working-directory: idp-apps
         run: |
           set -euo pipefail
 

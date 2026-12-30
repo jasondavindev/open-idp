@@ -44,7 +44,7 @@ internal-tools:
     traefik:
       extraNamespaces: [argo]
     retina:
-      extraNamespaces: [kube-system]
+      extraNamespaces: [kube-system, grafana]
     cilium:
       extraNamespaces: [grafana, cilium-secrets]
 
