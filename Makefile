@@ -29,7 +29,7 @@ DISABLE_APP_OF_APPS = yq '.dependencies[] | select(.name == "$(APP_OF_APPS_DEP)"
 	| "--set " + (.alias // .name) + ".applications=null"' $(ARGO_CHART)/Chart.yaml
 
 .DEFAULT_GOAL := help
-.PHONY: help bootstrap preflight cluster deps argo-init argo wait-traefik proxy status down clean argo-credentials grafana-credentials prettier
+.PHONY: help bootstrap preflight cluster deps argo-init argo wait-traefik proxy status down clean argo-credentials grafana-credentials prettier argo-login
 
 help: ## List available targets
 	@grep -hE '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) \
@@ -91,7 +91,7 @@ argo: ## Install/upgrade the bootstrap layer (Argo CD + App of Apps)
 	$(HELM_ARGO)
 
 argo-credentials: ## Get the argo init credentials
-	$(KUBECTL) get secret -n argo argocd-initial-admin-secret -ojson | jq '.data.password | @base64d' -r
+	$(KUBECTL) get secret -n $(ARGO_NAMESPACE) argocd-initial-admin-secret -ojson | jq '.data.password | @base64d' -r
 
 wait-traefik: ## Block until Argo CD has synced Traefik (the ingress path)
 	@echo "waiting for Argo CD to sync Traefik (CRD ingressroutes.traefik.io)..."
@@ -122,3 +122,9 @@ grafana-credentials: ## Get Grafana admin credentials
 
 prettier: ## Run npx prettier --write for markdown files
 	docker run --rm -v $$PWD:/app -w /app node:26-slim npx -y prettier --write '**/*.md'
+
+argo-login: ## Log in to Argo CD through Kubernetes port forwarding
+	@password=$$($(MAKE) --no-print-directory -s argo-credentials) && \
+		argocd login --port-forward --port-forward-namespace $(ARGO_NAMESPACE) \
+			--server-name argocd-server --kube-context $(KUBE_CONTEXT) \
+			--plaintext --username admin --password "$$password"
