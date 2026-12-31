@@ -17,7 +17,72 @@ argo:
     replicas: 0
 
   notifications:
-    enabled: false
+    enabled: true
+    argocdUrl: http://k8s.com/argo
+    notifiers:
+      service.webhook.grafana-alerts-ui: |
+        url: http://grafana-alerts-ui-web.grafana-alerts-ui.svc.cluster.local/alerts/grafana/webhook
+        headers:
+          - name: Content-Type
+            value: application/json
+    subscriptions:
+      - recipients:
+          - grafana-alerts-ui
+        triggers:
+          - on-sync-failed
+          - on-health-degraded
+    templates:
+      template.app-sync-failed: |
+        webhook:
+          grafana-alerts-ui:
+            method: POST
+            body: |
+              {
+                "receiver": "argocd",
+                "status": "firing",
+                "alerts": [{
+                  "status": "firing",
+                  "labels": {
+                    "alertname": "ArgoCDSyncFailed",
+                    "severity": "critical",
+                    "application": "{{ .app.metadata.name }}",
+                    "source": "argocd"
+                  },
+                  "annotations": {
+                    "summary": "Argo CD sync failed for {{ .app.metadata.name }}"
+                  },
+                  "dashboardURL": "{{ .context.argocdUrl }}/applications/{{ .app.metadata.name }}?operation=true"
+                }]
+              }
+      template.app-health-degraded: |
+        webhook:
+          grafana-alerts-ui:
+            method: POST
+            body: |
+              {
+                "receiver": "argocd",
+                "status": "firing",
+                "alerts": [{
+                  "status": "firing",
+                  "labels": {
+                    "alertname": "ArgoCDHealthDegraded",
+                    "severity": "warning",
+                    "application": "{{ .app.metadata.name }}",
+                    "source": "argocd"
+                  },
+                  "annotations": {
+                    "summary": "Argo CD application {{ .app.metadata.name }} is Degraded"
+                  },
+                  "dashboardURL": "{{ .context.argocdUrl }}/applications/{{ .app.metadata.name }}"
+                }]
+              }
+    triggers:
+      trigger.on-sync-failed: |
+        - when: app.status.operationState?.phase in ['Error', 'Failed']
+          send: [app-sync-failed]
+      trigger.on-health-degraded: |
+        - when: app.status.health.status in ['Degraded', 'Unknown']
+          send: [app-health-degraded]
 
   configs:
     params:
