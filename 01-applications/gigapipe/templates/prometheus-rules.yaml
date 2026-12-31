@@ -1,0 +1,69 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: gigapipe
+  namespace: {{ .Release.Namespace }}
+spec:
+  groups:
+    - name: gigapipe
+      rules:
+        - alert: GigapipeScrapeDown
+          expr: |
+            up{job="gigapipe",namespace="{{ .Release.Namespace }}"} == 0
+            or absent(up{job="gigapipe",namespace="{{ .Release.Namespace }}"})
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: Gigapipe metrics endpoint is unavailable
+            description: The Gigapipe scrape has failed or disappeared for at least 5 minutes.
+
+        - alert: GigapipeMetricsIngestionStalled
+          expr: |
+            sum by (namespace) (
+              rate(sent_rows_total{job="gigapipe",namespace="{{ .Release.Namespace }}",exported_service="samples"}[10m])
+            ) == 0
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: Gigapipe has stopped writing metric samples
+            description: No metric sample rows have been sent to ClickHouse in the last 10 minutes.
+
+        - alert: GigapipeClickHouseWritesSlow
+          expr: |
+            histogram_quantile(0.95,
+              sum by (namespace, pod, le) (
+                rate(tx_close_time_ms_bucket{job="gigapipe",namespace="{{ .Release.Namespace }}"}[5m])
+              )
+            ) > 500
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: Gigapipe ClickHouse writes are slow
+            description: The 95th percentile transaction close time has exceeded 500 ms for 10 minutes.
+
+        - alert: GigapipeJSONParseErrors
+          expr: |
+            sum by (namespace, pod) (
+              increase(json_parse_errors_count_total{job="gigapipe",namespace="{{ .Release.Namespace }}"}[10m])
+            ) > 10
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: Gigapipe is receiving malformed JSON
+            description: More than 10 JSON parse errors occurred in the last 10 minutes.
+
+        - alert: GigapipeConnectionResets
+          expr: |
+            sum by (namespace, pod) (
+              increase(connection_reset_by_peer_count_total{job="gigapipe",namespace="{{ .Release.Namespace }}"}[10m])
+            ) > 20
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: Gigapipe connections are being reset
+            description: More than 20 connections were reset by peers in the last 10 minutes.

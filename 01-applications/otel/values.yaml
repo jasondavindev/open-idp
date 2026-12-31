@@ -1,5 +1,9 @@
 opentelemetry-collector:
   mode: daemonset
+  tolerations:
+    - key: node-role.kubernetes.io/control-plane
+      operator: Exists
+      effect: NoSchedule
   image:
     repository: otel/opentelemetry-collector-contrib
   command:
@@ -28,6 +32,24 @@ opentelemetry-collector:
               scrape_interval: 30s
               scheme: https
               metrics_path: /metrics/cadvisor
+              bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+              tls_config:
+                insecure_skip_verify: true
+              static_configs:
+                - targets: ["${env:OTEL_K8S_NODE_IP}:10250"]
+            - job_name: kubelet
+              scrape_interval: 30s
+              scheme: https
+              metrics_path: /metrics
+              bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+              tls_config:
+                insecure_skip_verify: true
+              static_configs:
+                - targets: ["${env:OTEL_K8S_NODE_IP}:10250"]
+            - job_name: kubelet-probes
+              scrape_interval: 30s
+              scheme: https
+              metrics_path: /metrics/probes
               bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token
               tls_config:
                 insecure_skip_verify: true

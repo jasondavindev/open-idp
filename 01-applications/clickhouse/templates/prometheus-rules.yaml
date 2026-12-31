@@ -1,0 +1,66 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: clickhouse
+  namespace: {{ .Release.Namespace }}
+spec:
+  groups:
+    - name: clickhouse
+      rules:
+        - alert: ClickHouseUnavailable
+          expr: |
+            up{namespace="{{ .Release.Namespace }}",service="clickhouse-operator-metrics",endpoint="ch-metrics"} == 0
+            or on (namespace)
+            absent_over_time(chi_clickhouse_metric_Uptime{namespace="{{ .Release.Namespace }}",chi="clickhouse"}[5m])
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: ClickHouse metrics are unavailable
+            description: The ClickHouse exporter scrape is failing or no ClickHouse server metrics have been available for at least 5 minutes.
+
+        - alert: ClickHouseQueryErrorsHigh
+          expr: |
+            (
+              sum by (namespace, chi) (
+                rate(chi_clickhouse_event_FailedQuery_total{namespace="{{ .Release.Namespace }}",chi="clickhouse"}[5m])
+              )
+              /
+              sum by (namespace, chi) (
+                rate(chi_clickhouse_event_Query_total{namespace="{{ .Release.Namespace }}",chi="clickhouse"}[5m])
+              )
+            ) > 0.05
+            and on (namespace, chi)
+            sum by (namespace, chi) (
+              increase(chi_clickhouse_event_Query_total{namespace="{{ .Release.Namespace }}",chi="clickhouse"}[5m])
+            ) > 20
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: ClickHouse query failure rate is high
+            description: More than 5% of queries have failed for 10 minutes, with at least 20 queries in each 5-minute window.
+
+        - alert: ClickHouseDelayedInserts
+          expr: |
+            max by (namespace, chi) (
+              chi_clickhouse_metric_DelayedInserts{namespace="{{ .Release.Namespace }}",chi="clickhouse"}
+            ) > 0
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: ClickHouse is delaying inserts
+            description: ClickHouse has reported delayed inserts for at least 5 minutes.
+
+        - alert: ClickHouseOperatorReconcileErrors
+          expr: |
+            sum by (namespace, chi) (
+              increase(clickhouse_operator_host_reconciles_errors_total{namespace="{{ .Release.Namespace }}",chi="clickhouse"}[10m])
+            ) > 0
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            summary: ClickHouse operator failed to reconcile a host
+            description: The ClickHouse operator reported a host reconciliation error in the last 10 minutes.

@@ -8,3 +8,6 @@ gigapipe:
       existingSecret: clickhouse-credentials
   image:
     tag: v5.6.4
+  
+  serviceMonitor:
+    enabled: true

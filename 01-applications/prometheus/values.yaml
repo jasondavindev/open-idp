@@ -22,7 +22,44 @@ kube-prometheus-stack:
     enabled: false
 
   defaultRules:
-    create: false
+    create: true
+    disabled:
+      KubeletDown: true
+    rules:
+      alertmanager: true
+      etcd: true
+      configReloaders: false
+      general: true
+      k8sContainerCpuUsageSecondsTotal: true
+      k8sContainerMemoryCache: true
+      k8sContainerMemoryRss: true
+      k8sContainerMemorySwap: true
+      k8sContainerResource: true
+      k8sContainerMemoryWorkingSetBytes: true
+      k8sPodOwner: true
+      kubeApiserverAvailability: true
+      kubeApiserverBurnrate: false
+      kubeApiserverHistogram: true
+      kubeApiserverSlos: false
+      kubeControllerManager: true
+      kubelet: true
+      kubeProxy: true
+      kubePrometheusGeneral: true
+      kubePrometheusNodeRecording: true
+      kubernetesApps: true
+      kubernetesResources: true
+      kubernetesStorage: true
+      kubernetesSystem: true
+      kubeSchedulerAlerting: true
+      kubeSchedulerRecording: true
+      kubeStateMetrics: true
+      network: true
+      node: true
+      nodeExporterAlerting: true
+      nodeExporterRecording: true
+      prometheus: true
+      prometheusOperator: true
+      windows: false
 
   coreDns:
     enabled: false
@@ -56,6 +93,11 @@ kube-prometheus-stack:
 
   thanosRuler:
     enabled: true
+    serviceMonitor:
+      relabelings:
+        - action: replace
+          targetLabel: __metrics_path__
+          replacement: /metrics
     thanosRulerSpec:
       routePrefix: /thanos
       externalPrefix: /thanos
