@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="810" viewBox="0 0 1600 810" role="img" aria-labelledby="title desc" font-family="Inter, Helvetica Neue, Helvetica, Arial, sans-serif">
+  <title id="title">open-idp observability flow</title>
+  <desc id="desc">ServiceMonitor resources are discovered by the OpenTelemetry Target Allocator, which distributes scrape targets to an OpenTelemetry agent on each Kubernetes node. Agents collect metrics, logs, and traces and export them to Gigapipe, backed by ClickHouse. Thanos Ruler evaluates PrometheusRule resources using metrics queried from Gigapipe and sends alerts to Alertmanager, which notifies grafana-alerts-ui as the final destination.</desc>
+  <defs>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 9 5 1 9Z" fill="#1769AA"/></marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 9 5 1 9Z" fill="#BA651E"/></marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 9 5 1 9Z" fill="#7256A8"/></marker>
+    <style>
+      .page{fill:#FBFAF8}.band{fill:#F5F2EC;stroke:#E5DED4;stroke-width:1.4}.card{fill:#FFF;stroke:#E2DCD2;stroke-width:1.4}.inner{fill:#F8FAFC;stroke:#DDE8F0;stroke-width:1.2}.ink{fill:#171914}.muted{fill:#686E6A}.rule{stroke:#E8E3DA;stroke-width:1}.blue{stroke:#1769AA;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}.orange{stroke:#BA651E;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}.purple{stroke:#7256A8;fill:none;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}.eyebrow{font-size:12;font-weight:700;letter-spacing:2px}.label{font-size:15;font-weight:700}.detail{font-size:12.5}.small{font-size:11.5}.title{font-size:27;font-weight:750}
+      @media (prefers-color-scheme:dark){.page{fill:#17161A}.band{fill:#201F24;stroke:#39373E}.card{fill:#29282D;stroke:#47434A}.inner{fill:#24303A;stroke:#3C5465}.ink{fill:#F3F1EE}.muted{fill:#B4AFA7}.rule{stroke:#47434A}}
+    </style>
+  </defs>
+
+  <rect class="page" width="1600" height="810"/>
+  <text class="ink title" x="48" y="48">open-idp — observability</text>
+  <text class="muted" x="48" y="74" font-size="13">Collection, storage, rule evaluation, and alert delivery</text>
+
+  <!-- Telemetry lane -->
+  <rect class="band" x="32" y="106" width="1536" height="365" rx="22"/>
+  <circle cx="63" cy="132" r="13" fill="#DCECF8"/>
+  <path d="M57 136v-5m6 8v-13m6 10v-7" stroke="#1769AA" stroke-width="2" stroke-linecap="round"/>
+  <text x="86" y="137" class="ink eyebrow">TELEMETRY PIPELINE</text>
+
+  <!-- Discovery and allocation -->
+  <rect class="card" x="56" y="172" width="260" height="83" rx="15"/>
+  <rect x="56" y="187" width="5" height="53" rx="2.5" fill="#7256A8"/>
+  <rect x="76" y="190" width="42" height="42" rx="11" fill="#EEEAF6"/>
+  <path d="M86 200h18l5 5v17H86zM104 200v5h5M91 211h13M91 216h10" fill="none" stroke="#7256A8" stroke-width="1.7" stroke-linejoin="round"/>
+  <text class="ink label" x="132" y="205">ServiceMonitor</text>
+  <text class="muted detail" x="132" y="225">Prometheus CRs</text>
+
+  <rect class="card" x="56" y="312" width="260" height="98" rx="15"/>
+  <rect x="56" y="328" width="5" height="66" rx="2.5" fill="#7256A8"/>
+  <rect x="76" y="332" width="42" height="42" rx="11" fill="#EEEAF6"/>
+  <circle cx="91" cy="348" r="4" fill="#7256A8"/><circle cx="105" cy="341" r="4" fill="#7256A8"/><circle cx="105" cy="357" r="4" fill="#7256A8"/>
+  <path d="m95 346 6-3m-6 7 6 5" stroke="#7256A8" stroke-width="1.8"/>
+  <text class="ink label" x="132" y="347">Target Allocator</text>
+  <text class="muted detail" x="132" y="368">discovers and assigns</text>
+  <text class="muted detail" x="132" y="384">scrape targets</text>
+  <path class="purple" d="M186 255v57" marker-end="url(#arrow-purple)"/>
+  <text class="muted small" x="200" y="290">discover</text>
+
+  <!-- One collector per node -->
+  <rect class="card" x="405" y="172" width="325" height="98" rx="15"/>
+  <rect x="405" y="188" width="5" height="66" rx="2.5" fill="#1769AA"/>
+  <text class="muted eyebrow" x="425" y="197">KUBERNETES NODE 1</text>
+  <rect class="inner" x="425" y="209" width="284" height="43" rx="10"/>
+  <circle cx="447" cy="230" r="11" fill="#DCECF8"/>
+  <path d="M443 230h8m-4-4v8" stroke="#1769AA" stroke-width="1.8" stroke-linecap="round"/>
+  <text class="ink label" x="465" y="228">OTel Collector</text>
+  <text class="muted small" x="465" y="243">agent · metrics, logs, traces</text>
+
+  <rect class="card" x="405" y="313" width="325" height="98" rx="15"/>
+  <rect x="405" y="329" width="5" height="66" rx="2.5" fill="#1769AA"/>
+  <text class="muted eyebrow" x="425" y="338">KUBERNETES NODE 2</text>
+  <rect class="inner" x="425" y="350" width="284" height="43" rx="10"/>
+  <circle cx="447" cy="371" r="11" fill="#DCECF8"/>
+  <path d="M443 371h8m-4-4v8" stroke="#1769AA" stroke-width="1.8" stroke-linecap="round"/>
+  <text class="ink label" x="465" y="369">OTel Collector</text>
+  <text class="muted small" x="465" y="384">agent · metrics, logs, traces</text>
+
+  <path class="purple" d="M316 350h38v-131h51" marker-end="url(#arrow-purple)"/>
+  <path class="purple" d="M354 350h51" marker-end="url(#arrow-purple)"/>
+  <text x="332" y="302" class="muted small">scrape</text>
+
+  <!-- Export and storage -->
+  <path class="blue" d="M730 221h55v81h61" marker-end="url(#arrow-blue)"/>
+  <path class="blue" d="M730 362h55v-60"/>
+  <circle cx="785" cy="302" r="5" fill="#1769AA"/>
+
+  <rect class="card" x="846" y="237" width="280" height="130" rx="17"/>
+  <rect x="846" y="254" width="6" height="96" rx="3" fill="#1769AA"/>
+  <rect x="870" y="263" width="49" height="49" rx="13" fill="#DCECF8"/>
+  <path d="M880 297v-14l8-7 8 7v14m-16-7h16m-8-14v21" fill="none" stroke="#1769AA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text class="ink" x="933" y="284" font-size="20" font-weight="700">Gigapipe</text>
+  <text class="muted detail" x="933" y="305">telemetry ingest and query</text>
+  <path class="rule" d="M870 329h232"/>
+  <text class="muted small" x="870" y="347">OTLP/HTTP · Prometheus API</text>
+
+  <path class="blue" d="M1126 302h90" marker-end="url(#arrow-blue)"/>
+  <text class="muted small" x="1142" y="284">stores in</text>
+  <rect class="card" x="1216" y="250" width="294" height="104" rx="17"/>
+  <rect x="1216" y="267" width="6" height="70" rx="3" fill="#1769AA"/>
+  <rect x="1240" y="273" width="49" height="49" rx="13" fill="#DCECF8"/>
+  <ellipse cx="1264.5" cy="285" rx="13" ry="5" fill="none" stroke="#1769AA" stroke-width="2"/>
+  <path d="M1251.5 285v22c0 3 6 5 13 5s13-2 13-5v-22m-26 11c0 3 6 5 13 5s13-2 13-5" fill="none" stroke="#1769AA" stroke-width="2"/>
+  <text class="ink" x="1303" y="289" font-size="20" font-weight="700">ClickHouse</text>
+  <text class="muted detail" x="1303" y="310">telemetry storage</text>
+
+  <!-- Alert lane -->
+  <rect class="band" x="32" y="493" width="1536" height="282" rx="22"/>
+  <circle cx="63" cy="519" r="13" fill="#F9E8D8"/>
+  <path d="M63 511v9m0 4v2" stroke="#BA651E" stroke-width="2.4" stroke-linecap="round"/>
+  <text x="86" y="524" class="ink eyebrow">ALERT PIPELINE</text>
+
+  <rect class="card" x="56" y="593" width="260" height="111" rx="15"/>
+  <rect x="56" y="609" width="5" height="79" rx="2.5" fill="#BA651E"/>
+  <rect x="76" y="616" width="42" height="42" rx="11" fill="#F9E8D8"/>
+  <path d="M86 626h18l5 5v17H86zM104 626v5h5M91 638h13M91 643h9" fill="none" stroke="#BA651E" stroke-width="1.7" stroke-linejoin="round"/>
+  <text class="ink label" x="132" y="631">PrometheusRule</text>
+  <text class="muted detail" x="132" y="652">alert rules as CRs</text>
+  <path class="rule" d="M76 673h220"/>
+  <text class="muted small" x="76" y="691">defined in the cluster</text>
+
+  <path class="orange" d="M316 648h89" marker-end="url(#arrow-orange)"/>
+  <text class="muted small" x="326" y="632">evaluates</text>
+  <rect class="card" x="405" y="593" width="325" height="111" rx="15"/>
+  <rect x="405" y="609" width="5" height="79" rx="2.5" fill="#BA651E"/>
+  <rect x="425" y="616" width="42" height="42" rx="11" fill="#F9E8D8"/>
+  <path d="m434 644 8-12 6 6 10-14" fill="none" stroke="#BA651E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text class="ink label" x="481" y="631">Thanos Ruler</text>
+  <text class="muted detail" x="481" y="652">evaluates alert expressions</text>
+  <path class="rule" d="M425 673h285"/>
+  <text class="muted small" x="425" y="691">queries metrics from Gigapipe</text>
+
+  <path class="orange" d="M730 648h116" marker-end="url(#arrow-orange)"/>
+  <text class="muted small" x="744" y="632">firing alerts</text>
+  <rect class="card" x="846" y="593" width="280" height="111" rx="15"/>
+  <rect x="846" y="609" width="5" height="79" rx="2.5" fill="#BA651E"/>
+  <rect x="866" y="616" width="42" height="42" rx="11" fill="#F9E8D8"/>
+  <path d="M875 645h24m-19-3v-10a7 7 0 0 1 14 0v10m-9 7h4" fill="none" stroke="#BA651E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text class="ink label" x="922" y="631">Alertmanager</text>
+  <text class="muted detail" x="922" y="652">groups and routes alerts</text>
+  <path class="rule" d="M866 673h240"/>
+  <text class="muted small" x="866" y="691">webhook notification</text>
+
+  <path class="orange" d="M1126 648h90" marker-end="url(#arrow-orange)"/>
+  <text class="muted small" x="1144" y="632">notify</text>
+  <rect class="card" x="1216" y="593" width="294" height="111" rx="15"/>
+  <rect x="1216" y="609" width="5" height="79" rx="2.5" fill="#BA651E"/>
+  <rect x="1236" y="616" width="42" height="42" rx="11" fill="#F9E8D8"/>
+  <path d="M1245 628h24v15h-14l-5 5v-5h-5z" fill="none" stroke="#BA651E" stroke-width="1.8" stroke-linejoin="round"/>
+  <text class="ink label" x="1292" y="631">grafana-alerts-ui</text>
+  <text class="muted detail" x="1292" y="652">final notification destination</text>
+  <path class="rule" d="M1236 673h254"/>
+  <text class="muted small" x="1236" y="691">example: Slack-style endpoint</text>
+
+  <!-- Query path sits in the gap between the two lanes. -->
+  <path class="blue" d="M986 367v165H568v61" marker-end="url(#arrow-blue)"/>
+  <rect class="page" x="676" y="518" width="135" height="23" rx="5"/>
+  <text x="744" y="534" text-anchor="middle" class="muted small">query metrics</text>
+</svg>
